@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1e1e1e">
+<title>Ilo à distance</title>
+<style>
+:root{color-scheme:dark;--bg:#1e1e1e;--bar:#2b2b2b;--card:#252525;--line:#3a3a3a;--ink:#e8e8e8;--mute:#a0a0a0;--accent:#3b7cf0;--red:#d9363e;--ok:#0aac23;--warn:#d28e05;--r:6px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:600;flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:#333}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.marche{color:#4cc76a}.pill.pause{color:#e6b34a}.pill.arrete{color:#a0a0a0}.pill.verrouille{color:#ff6b6b}.pill.horsligne{color:#a0a0a0}
+main{max-width:720px;margin:0 auto;padding:12px 12px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--mute);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.kpi{background:var(--card);padding:10px 12px}
+.kpi b{display:block;font-size:22px;font-weight:600;line-height:1.2}
+.kpi span{font-size:12.5px;color:var(--mute)}
+.thought{font-size:16px;font-style:italic;color:#d6d6d6}
+.muted{color:var(--mute);font-size:13px}
+.warn{color:#ffb35c}
+.bad{color:#ff7b7b}
+.banner{border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:14px}
+.banner.red{background:#4a1d20;border:1px solid #7a2a2f}
+.banner.grey{background:#2e2e2e;border:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--bar);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:var(--mute);font:600 13px inherit;padding:12px 4px;min-height:52px;font-family:inherit}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:#333;color:var(--ink);font:600 15px inherit;font-family:inherit;cursor:pointer}
+.btn:disabled{opacity:.45}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff;width:100%;min-height:64px;font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+input,textarea{width:100%;background:#2d2d2d;color:var(--ink);border:1px solid #4a4a4a;border-radius:var(--r);padding:10px 12px;font:16px inherit;font-family:inherit}
+input:focus,textarea:focus,.btn:focus-visible,nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.feed .ev{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #303030}
+.feed .dot{width:8px;height:8px;border-radius:50%;margin-top:7px}
+.feed .t{font-size:12px;color:var(--mute)}
+.feed .m{overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
+.chip{flex:none;border:1px solid var(--line);background:#2d2d2d;color:var(--mute);border-radius:99px;padding:6px 12px;font:13px inherit;font-family:inherit;min-height:34px}
+.chip.on{color:var(--ink);border-color:var(--accent)}
+.chat{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:85%;padding:8px 12px;border-radius:12px;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:#2f4f8a}
+.bub.ilo{align-self:flex-start;background:#333}
+.bub small{display:block;font-size:11.5px;color:#b8b8b8;margin-top:2px}
+.cmd{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #303030;font-size:14px}
+.chart{width:100%;height:150px;display:block}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(92vw,420px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 6px;font-size:17px}
+.hidden{display:none!important}
+.center{max-width:420px;margin:40px auto}
+@media (prefers-reduced-motion:no-preference){.pill::before{transition:background .3s}}
+</style>
+</head>
+<body>
+<header><h1>Ilo</h1><span id="pill" class="pill horsligne">…</span></header>
+
+<main>
+  <!-- 1. Projet -->
+  <section id="v-setup" class="center hidden">
+    <div class="card">
+      <h2>Connexion au projet</h2>
+      <p class="muted">Ouvre le « lien de connexion » donné par l'interface d'Ilo sur ton PC (Réglages → Accès à distance), ou remplis ces deux champs.</p>
+      <form id="f-setup">
+        <label for="s-url">Adresse du projet Supabase</label><input id="s-url" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false">
+        <label for="s-key">Clé publique (publishable)</label><input id="s-key" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false">
+        <p><button class="btn primary" type="submit">Continuer</button></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. Connexion -->
+  <section id="v-login" class="center hidden">
+    <div class="card">
+      <h2>Se connecter</h2>
+      <p class="muted">Avec l'utilisateur créé dans Supabase (Authentication → Users).</p>
+      <form id="f-login">
+        <label for="l-mail">E-mail</label><input id="l-mail" type="email" autocomplete="username">
+        <label for="l-pass">Mot de passe</label><input id="l-pass" type="password" autocomplete="current-password">
+        <p class="row"><button class="btn primary" type="submit">Se connecter</button></p>
+        <p id="l-msg" class="bad"></p>
+      </form>
+      <p><button id="b-forget" class="btn" type="button">Changer de projet</button></p>
+    </div>
+  </section>
+
+  <!-- 3. Suivi -->
+  <section id="v-app" class="hidden">
+    <div id="banner"></div>
+
+    <div id="p-etat">
+      <div class="kpis" id="kpis"></div>
+      <div class="card"><h2>Dernière pensée</h2><div id="thought" class="thought">—</div><div id="activity" class="muted"></div></div>
+      <div class="card">
+        <h2>Examen sur 6 h (bits par octet, plus bas = mieux)</h2>
+        <svg id="chart" class="chart" role="img" aria-label="Évolution de la note à l'examen"></svg>
+        <div class="legend"><span><i style="background:#338ced"></i>Examen (jamais vu)</span><span><i style="background:#e76624"></i>Phrases apprises</span></div>
+      </div>
+      <p class="muted" id="foot"></p>
+    </div>
+
+    <div id="p-fil" class="hidden">
+      <div class="chips" id="chips"></div>
+      <div class="card feed" id="feed"></div>
+    </div>
+
+    <div id="p-chat" class="hidden">
+      <div class="card"><div class="chat" id="chat"></div></div>
+      <form id="f-chat" class="row" style="position:sticky;bottom:64px">
+        <input id="c-text" placeholder="Écrire à Ilo…" maxlength="2000" autocomplete="off">
+        <button class="btn primary" style="flex:none" type="submit">Envoyer</button>
+      </form>
+    </div>
+
+    <div id="p-ordres" class="hidden">
+      <div class="card">
+        <h2>Arrêt d'urgence</h2>
+        <p class="muted">Coupe Ilo immédiatement et le verrouille. Le réarmement se fait uniquement sur la machine d'Ilo.</p>
+        <button id="b-kill" class="btn danger" type="button">ARRÊT D'URGENCE</button>
+      </div>
+      <div class="card">
+        <h2>Pause</h2>
+        <div class="row"><button id="b-pause" class="btn" type="button">Mettre en pause</button><button id="b-resume" class="btn" type="button">Reprendre</button></div>
+      </div>
+      <div class="card"><h2>Derniers ordres</h2><div id="cmds" class="muted">—</div></div>
+      <div class="card"><h2>Sauvegardes du cerveau</h2><div id="backups" class="muted">—</div></div>
+      <div class="card">
+        <h2>Cet appareil</h2>
+        <div class="row"><button id="b-forgetkey" class="btn" type="button">Oublier la phrase secrète</button><button id="b-logout" class="btn" type="button">Se déconnecter</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" class="hidden">
+  <button data-p="etat" class="on">État</button><button data-p="fil">Fil</button><button data-p="chat">Discussion</button><button data-p="ordres">Ordres</button>
+</nav>
+
+<dialog id="d-phrase">
+  <form method="dialog" id="f-phrase">
+    <h3 id="dp-title">Phrase secrète</h3>
+    <p class="muted" id="dp-text">Elle signe l'ordre : sans elle, le superviseur le refuse.</p>
+    <input id="dp-input" type="password" autocomplete="off" placeholder="Phrase secrète d'arrêt">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input id="dp-keep" type="checkbox" style="width:auto"> La garder jusqu'à la fermeture de l'onglet</label>
+    <p class="row" style="margin-top:14px"><button class="btn" value="no" type="submit">Annuler</button><button id="dp-ok" class="btn primary" value="ok" type="submit">Envoyer</button></p>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const N = (n, d = 0) => (n == null || !isFinite(n) ? "—" : Number(n).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: d }));
+const hm = (ts) => new Date(ts * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const ago = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`);
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+const sess = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
+
+const KINDS = { lecture: ["Lectures", "#338ced"], pensee: ["Pensées", "#9887ef"], recherche: ["Recherches", "#e76624"], memoire: ["Mémoire", "#d28e05"], vocabulaire: ["Vocabulaire", "#e24d8b"], discussion: ["Discussion", "#0aac23"], systeme: ["Système", "#8a8a8a"], examen: ["Examen", "#eb6263"] };
+const STATES = { marche: "En marche", pause: "En pause", arrete: "Arrêté", verrouille: "Verrouillé", horsligne: "Hors ligne" };
+const ACTIONS = { arret: "Arrêt d'urgence", pause: "Pause", reprise: "Reprise", message: "Message" };
+
+let proj = store.get("ilo.projet");      // {u, k}
+let sessn = store.get("ilo.session");    // {access_token, refresh_token, expires_at}
+let status = null, events = [], lastTs = 0, filter = "", page = "etat", timer = null;
+
+// ---------------------------------------------------------------- projet & session
+function readHash() {
+  const m = location.hash.match(/^#c=([A-Za-z0-9_-]+)$/);
+  if (!m) return;
+  try {
+    const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    const p = JSON.parse(atob(b64 + "===".slice((b64.length + 3) % 4)));
+    if (p.u && p.k) { proj = { u: p.u.replace(/\/$/, ""), k: p.k }; store.set("ilo.projet", proj); }
+  } catch {}
+  history.replaceState(null, "", location.pathname);
+}
+function show(v) {
+  for (const id of ["setup", "login", "app"]) $("#v-" + id).classList.toggle("hidden", id !== v);
+  $("#nav").classList.toggle("hidden", v !== "app");
+}
+async function authFetch(path, body, grant) {
+  const r = await fetch(`${proj.u}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: proj.k, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || `erreur ${r.status}`);
+  sessn = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Date.now() / 1000 + (j.expires_in || 3600) };
+  store.set("ilo.session", sessn);
+}
+async function token() {
+  if (!sessn) throw new Error("non connecté");
+  if (Date.now() / 1000 > sessn.expires_at - 60) {
+    try { await authFetch("", { refresh_token: sessn.refresh_token }, "refresh_token"); }
+    catch (e) { logout(); throw e; }
+  }
+  return sessn.access_token;
+}
+async function sb(method, path, body, extra = {}) {
+  const r = await fetch(proj.u + path, { method, headers: { apikey: proj.k, Authorization: "Bearer " + (await token()), "Content-Type": "application/json", ...extra }, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (r.status === 401) { logout(); throw new Error("session expirée"); }
+  const txt = await r.text();
+  if (!r.ok) throw new Error(`erreur ${r.status} : ${txt.slice(0, 160)}`);
+  return txt ? JSON.parse(txt) : null;
+}
+function logout() { sessn = null; store.del("ilo.session"); sess.del("ilo.cle"); clearInterval(timer); show("login"); }
+
+// ---------------------------------------------------------------- signature
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const unhex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16)));
+async function deriveKey(phrase) {
+  const sig = status?.data?.signature;
+  if (!sig?.salt) throw new Error("le superviseur n'a pas encore publié son état");
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(phrase), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: unhex(sig.salt), iterations: sig.iter }, base, 256));
+}
+async function hmac(keyHex, msg) {
+  const k = await crypto.subtle.importKey("raw", unhex(keyHex), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(msg)));
+}
+function askPhrase(title, text) {
+  return new Promise((res) => {
+    const d = $("#d-phrase");
+    $("#dp-title").textContent = title; $("#dp-text").textContent = text; $("#dp-input").value = "";
+    d.onclose = () => res(d.returnValue === "ok" ? $("#dp-input").value : null);
+    $("#dp-input").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); d.close("ok"); } };
+    d.showModal(); $("#dp-input").focus();
+  });
+}
+async function send(action, payload = "", title, text) {
+  let key = sess.get("ilo.cle");
+  if (!key) {
+    const phrase = await askPhrase(title, text);
+    if (!phrase) return false;
+    $("#pill").textContent = "Signature…";
+    key = await deriveKey(phrase);
+    if ($("#dp-keep").checked) sess.set("ilo.cle", key);
+  } else if (!confirm2(title)) return false;
+  const ts = Date.now(), nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const sig = await hmac(key, `${action}\n${payload}\n${ts}\n${nonce}`);
+  await sb("POST", "/rest/v1/ilo_commands", { action, payload, ts, nonce, sig }, { Prefer: "return=minimal" });
+  setTimeout(refresh, 1500); setTimeout(refresh, 6000);
+  return true;
+}
+function confirm2(title) { return title.startsWith("Arrêt") ? window.confirm?.(title + " : confirmer ?") ?? true : true; }
+
+// ---------------------------------------------------------------- données
+async function refresh() {
+  try {
+    const [st] = await sb("GET", "/rest/v1/ilo_status?select=data,updated_at&id=eq.1");
+    status = st || null;
+    const q = lastTs ? `&ts=gt.${lastTs}` : "";
+    const evs = await sb("GET", `/rest/v1/ilo_events?select=ts,kind,msg,data&order=ts.desc&limit=300${q}`);
+    if (evs.length) { events = [...evs.reverse(), ...events.slice(0)].sort((a, b) => b.ts - a.ts).slice(0, 600); lastTs = events[0].ts; }
+    render();
+    if (page === "ordres") renderOrders();
+  } catch (e) { $("#banner").innerHTML = `<div class="banner red">${esc(e.message)}</div>`; }
+}
+function stateOf() {
+  if (!status) return "horsligne";
+  const age = Date.now() / 1000 - (status.data.publie || 0);
+  return age > 60 ? "horsligne" : status.data.state;
+}
+function render() {
+  const s = status?.data, st = stateOf();
+  const pill = $("#pill"); pill.className = "pill " + st; pill.textContent = STATES[st] || st;
+  if (!s) { $("#banner").innerHTML = `<div class="banner grey">Aucune nouvelle du superviseur pour l'instant.</div>`; return; }
+  const age = Date.now() / 1000 - s.publie;
+  let b = "";
+  if (st === "horsligne") b = `<div class="banner grey">Le superviseur ne répond plus depuis ${ago(age)} (PC éteint ou sans internet ?). Dernières informations ci-dessous.</div>`;
+  else if (s.lock) b = `<div class="banner red"><b>Verrou d'arrêt d'urgence actif</b> depuis ${hm(s.lock.ts)} (${esc(s.lock.source || "?")}). Réarmement uniquement sur la machine d'Ilo.</div>`;
+  $("#banner").innerHTML = b;
+  const i = s.ilo || {};
+  const gap = i.exam_bpb != null && i.train_bpb != null ? i.exam_bpb - i.train_bpb : null;
+  $("#kpis").innerHTML = [
+    [N(i.exam_bpb, 3), "Examen (jamais vu)"], [gap == null ? "—" : N(gap, 2), "Écart avec l'appris"],
+    [N(i.step), "Étapes d'entraînement"], [N(i.vocab), "Vocabulaire"],
+    [N(i.thoughts), "Pensées"], [N(i.memories), "Souvenirs"],
+  ].map(([v, l]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  $("#thought").textContent = i.last_thought ? "« " + i.last_thought + " »" : "—";
+  $("#activity").textContent = i.activity ? "Activité : " + i.activity : "";
+  $("#foot").textContent = `Mis à jour il y a ${ago(age)} · version ${s.version || "?"}` + (s.uptime ? ` · éveillé depuis ${ago(s.uptime)}` : "");
+  drawChart(s.serie || []);
+  renderFeed(); renderChat();
+}
+function drawChart(rows) {
+  const svg = $("#chart"), W = svg.clientWidth || 320, H = 150, P = { l: 34, r: 8, t: 8, b: 20 };
+  const pts = (k) => rows.filter((r) => r[k] != null).map((r) => [r.ts, r[k]]);
+  const A = pts("exam_bpb"), B = pts("train_bpb"), all = [...A, ...B];
+  if (all.length < 2) { svg.innerHTML = `<text x="8" y="80" fill="#a0a0a0" font-size="13">Pas encore assez de mesures.</text>`; return; }
+  const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
+  let y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1])); const pad = (y1 - y0) * 0.1 || 0.1; y0 -= pad; y1 += pad;
+  const X = (t) => P.l + (t - x0) / (x1 - x0 || 1) * (W - P.l - P.r), Y = (v) => P.t + (1 - (v - y0) / (y1 - y0)) * (H - P.t - P.b);
+  const line = (p, c) => p.length ? `<path d="${p.map((q, j) => (j ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>` : "";
+  const ticks = [y0 + pad, (y0 + y1) / 2, y1 - pad].map((v) => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#333"/><text x="${P.l - 4}" y="${Y(v) + 4}" text-anchor="end" fill="#a0a0a0" font-size="11">${N(v, 2)}</text>`).join("");
+  const xt = [x0, x1].map((t, j) => `<text x="${X(t)}" y="${H - 4}" text-anchor="${j ? "end" : "start"}" fill="#a0a0a0" font-size="11">${hm(t)}</text>`).join("");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = ticks + xt + line(B, "#e76624") + line(A, "#338ced");
+}
+function renderFeed() {
+  const counts = {};
+  events.forEach((e) => (counts[e.kind] = (counts[e.kind] || 0) + 1));
+  $("#chips").innerHTML = [["", "Tout"], ...Object.keys(KINDS).filter((k) => counts[k]).map((k) => [k, KINDS[k][0]])]
+    .map(([k, l]) => `<button class="chip ${filter === k ? "on" : ""}" data-k="${k}">${esc(l)}${k ? " · " + counts[k] : ""}</button>`).join("");
+  const list = events.filter((e) => !filter || e.kind === filter).slice(0, 200);
+  $("#feed").innerHTML = list.length ? list.map((e) => `<div class="ev"><span class="dot" style="background:${(KINDS[e.kind] || ["", "#8a8a8a"])[1]}"></span><div><div class="t">${hm(e.ts)} · ${esc((KINDS[e.kind] || [e.kind])[0])}</div><div class="m">${esc(e.msg)}</div></div></div>`).join("") : `<p class="muted">Aucun événement.</p>`;
+}
+function renderChat() {
+  const msgs = events.filter((e) => e.kind === "discussion").slice(0, 80).reverse();
+  $("#chat").innerHTML = msgs.length ? msgs.map((e) => { const me = e.data?.role === "utilisateur"; return `<div class="bub ${me ? "me" : "ilo"}">${esc(e.msg)}<small>${me ? "Toi" : "Ilo"} · ${hm(e.ts)}</small></div>`; }).join("") : `<p class="muted">Pas encore de discussion (2 derniers jours).</p>`;
+}
+async function renderOrders() {
+  try {
+    const cmds = await sb("GET", "/rest/v1/ilo_commands?select=id,created_at,action,payload,done_at,result&order=id.desc&limit=12");
+    $("#cmds").innerHTML = cmds.length ? cmds.map((c) => `<div class="cmd"><span>${esc(ACTIONS[c.action] || c.action)}${c.action === "message" ? " : " + esc(c.payload.slice(0, 40)) : ""}<br><span class="muted">${new Date(c.created_at).toLocaleString("fr-FR")}</span></span><span class="${c.done_at ? (String(c.result).startsWith("OK") ? "" : "bad") : "warn"}">${esc(c.done_at ? c.result : "en attente…")}</span></div>`).join("") : "Aucun ordre envoyé.";
+    if ((cmds[0]?.result || "").includes("signature invalide")) sess.del("ilo.cle");
+    const files = await sb("POST", "/storage/v1/object/list/ilo-sauvegardes", { prefix: "", limit: 100, sortBy: { column: "name", order: "desc" } });
+    $("#backups").innerHTML = files.length ? files.map((f) => `<div class="cmd"><span>${esc(f.name)}</span><span class="muted">${f.metadata?.size ? (f.metadata.size / 1048576).toFixed(1) + " Mo" : ""}</span></div>`).join("") : "Aucune sauvegarde pour l'instant.";
+  } catch (e) { $("#cmds").textContent = e.message; }
+}
+
+// ---------------------------------------------------------------- événements
+$("#f-setup").onsubmit = (e) => {
+  e.preventDefault();
+  const u = $("#s-url").value.trim().replace(/\/$/, ""), k = $("#s-key").value.trim();
+  if (!/^https:\/\//.test(u) || !k) return;
+  proj = { u, k }; store.set("ilo.projet", proj); show("login");
+};
+$("#f-login").onsubmit = async (e) => {
+  e.preventDefault(); $("#l-msg").textContent = "";
+  try { await authFetch("", { email: $("#l-mail").value.trim(), password: $("#l-pass").value }, "password"); $("#l-pass").value = ""; start(); }
+  catch (err) { $("#l-msg").textContent = "Connexion refusée : " + err.message; }
+};
+$("#b-forget").onclick = () => { store.del("ilo.projet"); proj = null; show("setup"); };
+$("#b-logout").onclick = logout;
+$("#b-forgetkey").onclick = () => { sess.del("ilo.cle"); $("#b-forgetkey").textContent = "Phrase oubliée"; };
+$("#nav").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  page = b.dataset.p;
+  document.querySelectorAll("#nav button").forEach((x) => x.classList.toggle("on", x === b));
+  for (const p of ["etat", "fil", "chat", "ordres"]) $("#p-" + p).classList.toggle("hidden", p !== page);
+  if (page === "ordres") renderOrders();
+  if (page === "etat") drawChart(status?.data?.serie || []);
+  scrollTo(0, page === "chat" ? document.body.scrollHeight : 0);
+};
+$("#chips").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { filter = b.dataset.k; renderFeed(); } };
+const act = (fn) => async () => { try { await fn(); } catch (e) { $("#banner").innerHTML = `<div class="banner red">${esc(e.message)}</div>`; } };
+$("#b-kill").onclick = act(() => send("arret", "", "Arrêt d'urgence", "Ilo sera coupé immédiatement et verrouillé. Entre ta phrase secrète pour signer l'ordre."));
+$("#b-pause").onclick = act(() => send("pause", "", "Mettre Ilo en pause", "Entre ta phrase secrète pour signer l'ordre."));
+$("#b-resume").onclick = act(() => send("reprise", "", "Faire reprendre Ilo", "Entre ta phrase secrète pour signer l'ordre."));
+$("#f-chat").onsubmit = (e) => {
+  e.preventDefault();
+  const t = $("#c-text").value.trim(); if (!t) return;
+  act(async () => { if (await send("message", t, "Envoyer le message", "Entre ta phrase secrète pour signer le message.")) $("#c-text").value = ""; })();
+};
+addEventListener("resize", () => page === "etat" && drawChart(status?.data?.serie || []));
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && sessn && refresh());
+
+function start() { show("app"); refresh(); clearInterval(timer); timer = setInterval(() => document.visibilityState === "visible" && refresh(), 5000); }
+
+readHash();
+if (!proj) show("setup"); else if (!sessn) show("login"); else start();
+}
+</script>
+</body>
+</html>
